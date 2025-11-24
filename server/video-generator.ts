@@ -107,6 +107,9 @@ export async function generateVideo(options: VideoOptions): Promise<string> {
         "-pix_fmt yuv420p",
         "-preset fast",
         "-crf 23",
+        "-movflags +faststart",
+        "-profile:v baseline",
+        "-level 3.0",
       ])
       .output(outputPath)
       .on("end", () => {
