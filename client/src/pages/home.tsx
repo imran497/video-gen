@@ -3,9 +3,9 @@ import { Video } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ControlPanel } from "@/components/control-panel";
 import { VideoPreview } from "@/components/video-preview";
-import type { VideoConfig, VideoGenerationResponse } from "@shared/schema";
+import type { VideoConfig } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { recordVideo } from "@/lib/video-recorder";
 
 export default function Home() {
   const { toast } = useToast();
@@ -16,20 +16,22 @@ export default function Home() {
   });
 
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedVideoBlob, setGeneratedVideoBlob] = useState<Blob>();
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string>();
 
   const handleGenerate = async () => {
     try {
       setIsGenerating(true);
       
-      const res = await apiRequest(
-        "POST",
-        "/api/generate-video",
-        config
-      );
+      if (generatedVideoUrl) {
+        URL.revokeObjectURL(generatedVideoUrl);
+      }
 
-      const response: VideoGenerationResponse = await res.json();
-      setGeneratedVideoUrl(response.videoUrl);
+      const blob = await recordVideo(config);
+      const url = URL.createObjectURL(blob);
+      
+      setGeneratedVideoBlob(blob);
+      setGeneratedVideoUrl(url);
       
       toast({
         title: "Video Generated!",
@@ -48,11 +50,11 @@ export default function Home() {
   };
 
   const handleDownload = () => {
-    if (!generatedVideoUrl) return;
+    if (!generatedVideoBlob || !generatedVideoUrl) return;
 
     const link = document.createElement("a");
     link.href = generatedVideoUrl;
-    link.download = `milestone-${config.endNumber}-${config.label}.mp4`;
+    link.download = `milestone-${config.endNumber}-${config.label}.webm`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -186,15 +186,13 @@ export function VideoPreview({ config, isGenerating, generatedVideoUrl }: VideoP
             ref={videoRef}
             className="w-full h-full object-contain bg-black"
             data-testid="video-player"
+            src={generatedVideoUrl}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onEnded={() => setIsPlaying(false)}
-            onError={() => {}}
-            onLoadedData={() => {}}
-          >
-            <source src={generatedVideoUrl} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
+            playsInline
+            loop
+          />
         ) : (
           <>
             <canvas
